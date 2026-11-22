@@ -15,15 +15,11 @@ services:
       - frontend
 
   # === FRONTEND ===
+  # produkcja: build + nginx; tryb deweloperski (hot reload): patrz docker-compose.dev.yml
   frontend:
     build: ./frontend
     container_name: cloudCore-frontend
     restart: unless-stopped
-    environment:
-      API_PROXY_TARGET: http://nginx
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     networks: [cloud-core-net]
 
   # === collectors ===

@@ -1,0 +1,12 @@
+# Tryb deweloperski frontendu (hot reload).
+# Uruchomienie: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      API_PROXY_TARGET: http://nginx
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
