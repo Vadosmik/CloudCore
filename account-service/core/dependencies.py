@@ -68,7 +68,7 @@ async def get_current_user(session: SessionDep, user_id: CurrentUserId) -> User:
   statement = select(User).where(User.id == user_id).options(selectinload(User.roles))
   user = (await session.execute(statement)).scalar_one_or_none()
 
-  if user is None or not user.is_active or user.deleted_at is not None:  # token poprawny, ale konto zostało usunięte
+  if user is None or not user.is_active:  # token poprawny, ale konto zostało usunięte
     raise CREDENTIALS_EXCEPTION
   return user
 

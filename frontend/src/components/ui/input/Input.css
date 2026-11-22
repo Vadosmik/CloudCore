@@ -234,6 +234,56 @@ select.input-field__control {
     0 0 0 4px var(--color-accent);
 }
 
+/* Switch (przełącznik on/off) */
+.checkbox--switch {
+  gap: 10px;
+}
+
+/* appearance: none = chowamy natywny checkbox, input sam staje się "torem" */
+.checkbox--switch .checkbox__control {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background-color: var(--color-divider);
+  cursor: inherit;
+  transition: background-color 0.2s ease;
+}
+
+/* kółko */
+.checkbox--switch .checkbox__control::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.checkbox--switch .checkbox__control:checked {
+  background-color: var(--color-primary);
+}
+
+.checkbox--switch .checkbox__control:checked::before {
+  transform: translateX(16px);
+}
+
+.checkbox--switch .checkbox__control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.checkbox--switch .checkbox__label {
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+}
+
 /* === MOBILE === */
 .app-layout--mobile {
   .rte__btn {

@@ -4,7 +4,7 @@ import "./Input.css";
 
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label: string;
-  variant?: "default" | "chip";
+  variant?: "default" | "chip" | "switch";
 };
 
 export function Checkbox({

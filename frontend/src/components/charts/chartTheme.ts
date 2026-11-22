@@ -82,13 +82,21 @@ export function axisStyle(t: Tokens) {
 }
 
 const hourFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
-const dayFormatter = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 
-/** 15m / 1h / 24h -> "14:30", 7d / 30d -> "4 Nov" */
-export function timeAxisFormatter(range: TimeRange) {
-  const short = range === "15m" || range === "1h" || range === "24h";
-  return (value: number) => (short ? hourFormatter : dayFormatter).format(new Date(value));
-}
+/**
+ * ECharts sam wybiera poziom wg odstępu między podziałkami (także po zoomie):
+ * podziałki co dzień -> "4 Nov", co godzinę/minutę -> "14:30"
+ */
+export const TIME_AXIS_FORMATTER = {
+  year: "{yyyy}",
+  month: "{MMM}",
+  day: "{d} {MMM}",
+  hour: "{HH}:{mm}",
+  minute: "{HH}:{mm}",
+  second: "{HH}:{mm}:{ss}",
+  millisecond: "{HH}:{mm}:{ss}",
+  none: "{HH}:{mm}",
+};
 
 export function formatTime(iso: string): string {
   return hourFormatter.format(new Date(iso));

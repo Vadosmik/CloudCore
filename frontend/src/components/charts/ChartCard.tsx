@@ -8,7 +8,15 @@ import { TIME_RANGE_LABELS } from "./chartTheme";
 import { chartRegistry } from "./registry";
 import { useHashModal } from "../modal/useHashModal";
 
-export default function ChartCard({ chart, series }: { chart: Chart; series: MetricDataPoint[] }) {
+export default function ChartCard({
+  chart,
+  series,
+  access,
+}: {
+  chart: Chart;
+  series: MetricDataPoint[];
+  access: boolean;
+}) {
   const View = chartRegistry[chart.chart_type];
   const range = TIME_RANGE_LABELS[chart.time_range];
   const { open } = useHashModal();
@@ -19,11 +27,13 @@ export default function ChartCard({ chart, series }: { chart: Chart; series: Met
         <div className="chart-card__header-top">
           <span className="chart-card__title">{chart.title}</span>
           <div className="chart-card__actions">
-            <IconButton
-              title="Chart setting"
-              icon={<FiSettings />}
-              onClick={() => open("edit-chart", { chart_id: String(chart.id) })}
-            />
+            {access && (
+              <IconButton
+                title="Chart setting"
+                icon={<FiSettings />}
+                onClick={() => open("edit-chart", { chart_id: String(chart.id) })}
+              />
+            )}
           </div>
         </div>
         <span className="chart-card__subtitle">

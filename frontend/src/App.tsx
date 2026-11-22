@@ -1,41 +1,38 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation /*, useMatches */ } from "react-router";
+import { Outlet, useLocation, useMatches } from "react-router";
 import "./App.css";
 
-// import { getTokenPayload } from "./service/token";
-// import { ensureSession } from "./service/api";
+import { getTokenPayload } from "./service/token";
+import { ensureSession } from "./service/api";
 import { useDevice } from "./hooks/useMediaQuery";
-// import { useInvalidate, useVersion } from "./context/RefreshContext";
-// import { useHashModal } from "./components/modal/useHashModal";
+import { useInvalidate, useVersion } from "./context/RefreshContext";
+import { useHashModal } from "./components/modal/useHashModal";
 
 import Sidebar from "./components/ui/Sidebar";
 import TopBar from "./components/ui/TopBar";
 import ModalHost from "./components/modal/ModalHost";
 
-// import ForbiddenPage from "./pages/status/ForbiddenPage";
+import ForbiddenPage from "./pages/status/ForbiddenPage";
 
-// TODO(user-service): odkomentować całą logikę dostępu, gdy będzie user-service.
-// type RouteHandle = {
-//   public?: boolean;
-//   role?: string;
-// };
-// type SessionCheck = "idle" | "checking" | "failed";
+type RouteHandle = {
+  public?: boolean;
+  role?: string;
+};
+type SessionCheck = "idle" | "checking" | "failed";
 
 function App() {
   const device = useDevice();
   const location = useLocation();
-  // const matches = useMatches();
+  const matches = useMatches();
 
-  // === MOBILE NAV (wysuwany sidebar) ===
+  // === MOBILE NAV ===
   const [navOpen, setNavOpen] = useState(false);
   const isMobile = device === "mobile";
 
-  // zamknij panel po przejściu na inną stronę albo otwarciu modala (#hash)
   useEffect(() => {
     setNavOpen(false);
   }, [location.pathname, location.hash]);
 
-  // zamknij panel klawiszem Esc
   useEffect(() => {
     if (!navOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -44,64 +41,65 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navOpen]);
-  // const { open } = useHashModal();
-  // const invalidate = useInvalidate();
-  // useVersion("user");
 
-  // const [authChecked, setAuthChecked] = useState(() =>
-  //   Boolean(localStorage.getItem("access_token")),
-  // );
-  // const [sessionCheck, setSessionCheck] = useState<SessionCheck>("idle");
+  const { open } = useHashModal();
+  const invalidate = useInvalidate();
+  useVersion("user");
 
-  // useEffect(() => {
-  //   if (authChecked) return;
-  //   ensureSession().finally(() => {
-  //     setAuthChecked(true);
-  //     invalidate("user");
-  //   });
-  // }, []);
+  const [authChecked, setAuthChecked] = useState(() =>
+    Boolean(localStorage.getItem("access_token")),
+  );
+  const [sessionCheck, setSessionCheck] = useState<SessionCheck>("idle");
+
+  useEffect(() => {
+    if (authChecked) return;
+    ensureSession().finally(() => {
+      setAuthChecked(true);
+      invalidate("user");
+    });
+  }, []);
 
   // === ROUTES ===
-  // const handles = matches.map((m) => m.handle as RouteHandle | undefined);
-  // const lastHandle = handles.at(-1);
-  // const isPublic = lastHandle?.public ?? false;
-  // const requiredRole = lastHandle?.role;
+  const handles = matches.map((m) => m.handle as RouteHandle | undefined);
+  const lastHandle = handles.at(-1);
+  const isPublic = lastHandle?.public ?? false;
+  const requiredRole = lastHandle?.role;
 
   // === ACCESS ===
-  // const payload = getTokenPayload();
-  // const isLoggedIn = payload !== null;
-  // const canView = isPublic || isLoggedIn;
-  // const needsSession = authChecked && !canView;
-  // const isForbidden =
-  //   canView && requiredRole !== undefined && !payload?.roles?.includes(requiredRole);
+  const payload = getTokenPayload();
+  const isLoggedIn = payload !== null;
+  const canView = isPublic || isLoggedIn;
+  const needsSession = authChecked && !canView;
+  const isForbidden =
+    canView && requiredRole !== undefined && !payload?.roles?.includes(requiredRole);
 
-  // useEffect(() => {
-  //   if (!needsSession) {
-  //     setSessionCheck("idle");
-  //     return;
-  //   }
-  //   let cancelled = false;
-  //   setSessionCheck("checking");
-  //   ensureSession().then((ok) => {
-  //     if (cancelled) return;
-  //     if (ok) {
-  //       setSessionCheck("idle");
-  //       invalidate("user");
-  //     } else {
-  //       setSessionCheck("failed");
-  //       open("login");
-  //     }
-  //   });
-  //   return () => {
-  //     cancelled = true;
-  //   };
-  // }, [needsSession]);
+  useEffect(() => {
+    if (!needsSession) {
+      setSessionCheck("idle");
+      return;
+    }
+    let cancelled = false;
+    setSessionCheck("checking");
+    ensureSession().then((ok) => {
+      if (cancelled) return;
+      if (ok) {
+        setSessionCheck("idle");
+        invalidate("user");
+      } else {
+        setSessionCheck("failed");
+        open("login");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsSession]);
 
   const layoutClass = ["app-layout", `app-layout--${device}`].join(" ");
 
-  // if (!authChecked) {
-  //   return <p className="app-loading">Loading...</p>;
-  // }
+  if (!authChecked) {
+    return <p className="app-loading">Loading...</p>;
+  }
 
   return (
     <div className={layoutClass}>
@@ -114,8 +112,6 @@ function App() {
       )}
 
       <main className="app-content">
-        <Outlet />
-        {/* TODO(user-service): zamiast samego <Outlet /> powyżej:
         {canView ? (
           isForbidden ? (
             <ForbiddenPage />
@@ -131,7 +127,7 @@ function App() {
           </div>
         ) : (
           <p className="app-loading">Loading...</p>
-        )} */}
+        )}
       </main>
 
       <ModalHost />

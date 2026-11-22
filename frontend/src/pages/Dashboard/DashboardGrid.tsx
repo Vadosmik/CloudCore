@@ -24,9 +24,10 @@ interface DashboardGridProps {
   dashboardId: number;
   charts: Chart[];
   series: MetricDataPoint[];
+  access: boolean;
 }
 
-export function DashboardGrid({ dashboardId, charts, series }: DashboardGridProps) {
+export function DashboardGrid({ dashboardId, charts, series, access }: DashboardGridProps) {
   const isMobile = useIsMobile();
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
@@ -72,7 +73,7 @@ export function DashboardGrid({ dashboardId, charts, series }: DashboardGridProp
       <div className="dashboard-page__stack">
         {ordered.map((chart) => (
           <div key={chart.id} className="dashboard-page__stack-item">
-            <ChartCard chart={chart} series={seriesForChart(chart, series)} />
+            <ChartCard chart={chart} series={seriesForChart(chart, series)} access={access} />
           </div>
         ))}
       </div>
@@ -85,7 +86,8 @@ export function DashboardGrid({ dashboardId, charts, series }: DashboardGridProp
         <GridLayout
           layout={layout}
           gridConfig={{ cols: 12, rowHeight: 60 }}
-          dragConfig={{ handle: ".chart-card__header" }}
+          dragConfig={{ enabled: access, handle: ".chart-card__header" }}
+          resizeConfig={{ enabled: access }}
           width={width}
           onLayoutChange={setSavedLayout}
           onDragStop={handleLayoutSave}
@@ -93,7 +95,7 @@ export function DashboardGrid({ dashboardId, charts, series }: DashboardGridProp
         >
           {charts.map((chart) => (
             <div key={chart.id}>
-              <ChartCard chart={chart} series={seriesForChart(chart, series)} />
+              <ChartCard chart={chart} series={seriesForChart(chart, series)} access={access} />
             </div>
           ))}
         </GridLayout>

@@ -1,0 +1,81 @@
+/* wspólne .page / .page__header / .page__title / .page__message / .page__empty są w App.css */
+
+/* === List === */
+.users-page__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.users-page__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s ease-in-out;
+}
+
+.users-page__item:hover {
+  background-color: var(--color-ghost-hover);
+}
+
+/* === User info === */
+.users-page__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.users-page__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.users-page__name {
+  font-weight: var(--fw-bold);
+}
+
+.users-page__username {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.users-page__email {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.users-page__details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: var(--fs-sm);
+  color: var(--color-text-subtle);
+}
+
+/* === Badges === */
+.users-page__role,
+.users-page__status {
+  font-size: 0.7rem;
+  font-weight: var(--fw-bold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--color-ghost-hover);
+  color: var(--color-text-muted);
+}
+
+.users-page__status--active {
+  color: var(--color-ok);
+}
+
+.users-page__status--blocked {
+  color: var(--color-error);
+}

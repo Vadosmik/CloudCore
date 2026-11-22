@@ -44,7 +44,6 @@ class User(Base):
 
   created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
   updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-  deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
   roles: Mapped[list[Role]] = relationship(
     secondary=user_roles,

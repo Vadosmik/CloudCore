@@ -97,4 +97,3 @@ class UserMeRead(UserPublicRead):
 class UserAdminRead(UserMeRead):
   is_active: bool
   last_login_at: datetime | None
-  deleted_at: datetime | None

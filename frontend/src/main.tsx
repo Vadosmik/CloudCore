@@ -6,6 +6,10 @@ import { router } from "./router";
 import "./index.css";
 
 import { RefreshProvider } from "./context/RefreshContext";
+import { applyTheme, getTheme } from "./utils/theme";
+
+// motyw ustawiany przed pierwszym renderem, żeby nie mignął jasny
+applyTheme(getTheme());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

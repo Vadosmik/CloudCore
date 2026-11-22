@@ -5,11 +5,15 @@ import AddConnectionModal from "./contents/AddConnectionModal";
 import AddDashboardModal from "./contents/AddDashboardModal";
 import ChartFormModal from "./contents/ChartFormModal";
 import SettingModal from "./contents/SettingModal";
+import LoginModal from "./contents/LoginModal";
+import RegistrationModal from "./contents/RegistrationModal";
 
 export const modalRegistry: Record<
   string,
   { title: string; Content: ComponentType<ModalContentProps> }
 > = {
+  login: { title: "Login", Content: LoginModal },
+  "add-user": { title: "Add user", Content: RegistrationModal },
   "add-connection": { title: "Add connection", Content: AddConnectionModal },
   "add-dashboard": { title: "Add dashboard", Content: AddDashboardModal },
   "add-chart": { title: "Add chart", Content: ChartFormModal },

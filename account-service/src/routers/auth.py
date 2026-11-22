@@ -89,9 +89,6 @@ async def login(login_data: UserLogin, response: Response, session: SessionDep):
 
   hashed = user.hashed_password if user is not None else _DUMMY_HASH
   password_ok = await run_in_threadpool(verify_password, login_data.password, hashed)
-
-  if user is None or not password_ok or user.deleted_at is not None:
-    raise INVALID_LOGIN
   
   if not user.is_active:
     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This account is blocked")
@@ -120,8 +117,6 @@ async def refresh_access_token(session: SessionDep, refresh_token: str | None = 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
 
   user = await session.get(User, user_id)
-  if user is None or not user.is_active or user.deleted_at is not None:
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
   return Token(access_token=_access_token_for(user))
 

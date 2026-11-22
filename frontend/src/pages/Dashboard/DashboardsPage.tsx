@@ -21,6 +21,7 @@ import { formatDate, formatRelative } from "../../utils/date";
 import { DashboardGrid } from "./DashboardGrid";
 import type { TimeRange } from "../../types/charts";
 import { TIME_RANGE_MS } from "../../components/charts/chartTheme";
+import { getTokenPayload } from "../../service/token";
 
 const REFRESH_INTERVAL_MS = 60_000;
 
@@ -38,6 +39,9 @@ export default function DashboardsPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   const savingTitle = useRef(false);
+
+  const user = getTokenPayload();
+  const isForbidden = !user?.roles?.includes("admin");
 
   // licznik odświeżeń: zmiana = ponowne pobranie danych
   const [tick, setTick] = useState(0);
@@ -139,7 +143,7 @@ export default function DashboardsPage() {
     <div className="page dashboard-page">
       <header className="dashboard-page__header">
         <div className="page__header">
-          {isEditing ? (
+          {isEditing && !isForbidden ? (
             <div className="dashboard-page__title">
               {/* edycja w miejscu: input wygląda jak <h1>, więc nagłówek nie skacze */}
               <input
@@ -176,18 +180,22 @@ export default function DashboardsPage() {
           ) : (
             <div className="dashboard-page__title">
               <h1 className="page__title">{dashboard.title}</h1>
-              <IconButton title="Edit title" icon={<FiEdit2 />} onClick={handleEdit} />
+              {!isForbidden && (
+                <IconButton title="Edit title" icon={<FiEdit2 />} onClick={handleEdit} />
+              )}
             </div>
           )}
 
           <div className="dashboard-page__actions">
             <IconButton title="Refresh data" icon={<FiRefreshCw />} onClick={reload} />
-            <IconButton
-              variant="danger"
-              title="Delete dashboard"
-              icon={<FiTrash />}
-              onClick={handleDelete}
-            />
+            {!isForbidden && (
+              <IconButton
+                variant="danger"
+                title="Delete dashboard"
+                icon={<FiTrash />}
+                onClick={handleDelete}
+              />
+            )}
           </div>
         </div>
 
@@ -200,9 +208,7 @@ export default function DashboardsPage() {
           </span> */}
           <span>
             <b>Last measurement:</b>{" "}
-            {series.length > 0
-              ? formatRelative(series[series.length - 1].timestamp)
-              : "No data"}
+            {series.length > 0 ? formatRelative(series[series.length - 1].timestamp) : "No data"}
           </span>
         </div>
       </header>
@@ -210,18 +216,25 @@ export default function DashboardsPage() {
       <section className="dashboard-page__charts">
         <div className="dashboard-page__section">
           <h2 className="dashboard-page__section-title">Charts</h2>
-          <IconButton
-            title="Add new chart"
-            icon={<FiPlus />}
-            onClick={() => open("add-chart", { dashboard_id: String(dashboard.id) })}
-          />
+          {!isForbidden && (
+            <IconButton
+              title="Add new chart"
+              icon={<FiPlus />}
+              onClick={() => open("add-chart", { dashboard_id: String(dashboard.id) })}
+            />
+          )}
         </div>
         {dashboard.charts.length === 0 ? (
           <div className="page__empty">
             <h2>No charts yet</h2>
           </div>
         ) : (
-          <DashboardGrid dashboardId={dashboard.id} charts={dashboard.charts} series={series} />
+          <DashboardGrid
+            dashboardId={dashboard.id}
+            charts={dashboard.charts}
+            series={series}
+            access={!isForbidden}
+          />
         )}
       </section>
     </div>

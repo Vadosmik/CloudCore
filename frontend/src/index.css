@@ -81,6 +81,39 @@
   color-scheme: light;
 }
 
+[data-theme="dark"] {
+  --color-bg: var(--raw-black);
+  --color-surface: var(--raw-dark);
+
+  --color-text: var(--raw-cream);
+  --color-text-hover: var(--raw-white);
+  --color-text-muted: var(--raw-blue-light);
+
+  --color-primary: var(--raw-blue-light);
+  --color-primary-hover: var(--raw-navy);
+  --color-on-primary: var(--raw-dark);
+
+  --color-accent: var(--raw-blue-light);
+  --color-border: var(--raw-navy);
+
+  --color-ok: var(--raw-green);
+  --color-warning: var(--raw-amber);
+  --color-error: var(--raw-red-light);
+
+  --color-ghost-hover: rgba(242, 241, 237, 0.08);
+  --color-ghost-active: rgba(242, 241, 237, 0.15);
+  --color-danger-bg: rgba(255, 107, 96, 0.15);
+
+  --color-divider: rgba(242, 241, 237, 0.12);
+  --color-text-subtle: rgba(242, 241, 237, 0.5);
+  --color-overlay: rgba(0, 0, 0, 0.6);
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {

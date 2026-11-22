@@ -11,7 +11,7 @@ import {
   legendStyle,
   seriesColor,
   TIME_RANGE_MS,
-  timeAxisFormatter,
+  TIME_AXIS_FORMATTER,
   tooltipStyle,
 } from "../chartTheme";
 
@@ -55,7 +55,7 @@ export default function BarChartView({
       axisLabel: {
         ...axis.axisLabel,
         hideOverlap: true,
-        formatter: timeAxisFormatter(chart.time_range),
+        formatter: TIME_AXIS_FORMATTER,
       },
       splitLine: { show: false },
     },

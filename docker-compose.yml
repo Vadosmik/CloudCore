@@ -12,6 +12,19 @@ services:
     depends_on:
       - core-service
       - account-service
+      - frontend
+
+  # === FRONTEND ===
+  frontend:
+    build: ./frontend
+    container_name: cloudCore-frontend
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://nginx
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks: [cloud-core-net]
 
   # === collectors ===
   aws-collector:
