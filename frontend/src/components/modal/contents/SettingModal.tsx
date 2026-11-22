@@ -12,7 +12,8 @@ import { applyTheme, getTheme, type Theme } from "../../../utils/theme";
 export default function SettingModal({ close }: ModalContentProps) {
   // const [title, setTitle] = useState("");
 
-  const [saving, setSaving] = useState(false);
+  // wartość `saving` wróci razem z przyciskiem Save (TODO niżej); na razie tylko setter
+  const [, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>(getTheme);
   const navigate = useNavigate();
