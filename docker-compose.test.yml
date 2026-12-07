@@ -1,0 +1,196 @@
+# Izolowany stos testowy (osobna baza w pamięci/kontenerze, brak bindowania portów na hoście).
+# Uruchamiany automatycznie przez ./run-tests.sh
+
+x-common-env: &common-env
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: test_user
+  POSTGRES_PASSWORD: test_password
+  JWT_SECRET: test-jwt-secret-key-at-least-32-bytes-long
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRATION: "30"
+  REFRESH_TOKEN_EXPIRATION: "7"
+  INTERNAL_API_KEY: test-internal-api-key-secret
+  INITIAL_ADMIN_USERNAME: testadmin
+  INITIAL_ADMIN_NAME: Test
+  INITIAL_ADMIN_SURNAME: Admin
+  INITIAL_ADMIN_EMAIL: testadmin@example.com
+  INITIAL_ADMIN_PASSWORD: TestAdminPass123!
+  DEBUG: "true"
+
+services:
+  # === TEST DATABASE ===
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: postgres
+    volumes:
+      - ./tests/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks: [cloud-core-internal]
+
+  # === MIGRATIONS (dla testów E2E) ===
+  account-migrate:
+    build:
+      context: ./account-service
+      dockerfile: dockerfile
+    command: sh -c "alembic upgrade head && python -m src.seed"
+    environment:
+      <<: *common-env
+      POSTGRES_DB: user_db
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [cloud-core-internal]
+
+  core-migrate:
+    build:
+      context: ./core-service
+      dockerfile: Dockerfile
+    command: alembic upgrade head
+    environment:
+      <<: *common-env
+      POSTGRES_DB: core_db
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [cloud-core-internal]
+
+  # === LIVE MICROSERVICES (dla testów E2E przez Nginx) ===
+  account-service:
+    build:
+      context: ./account-service
+      dockerfile: dockerfile
+    environment:
+      <<: *common-env
+      POSTGRES_DB: user_db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      account-migrate:
+        condition: service_completed_successfully
+    networks: [cloud-core-net, cloud-core-internal]
+
+  core-service:
+    build:
+      context: ./core-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *common-env
+      POSTGRES_DB: core_db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      core-migrate:
+        condition: service_completed_successfully
+    networks: [cloud-core-net, cloud-core-internal]
+
+  # Lekki stub frontendu, aby produkcyjny nginx.conf wstał bez budowania Vite
+  frontend:
+    image: nginx:1.25-alpine
+    networks: [cloud-core-net]
+
+  nginx:
+    image: nginx:1.25-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./cors.conf:/etc/nginx/cors.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      account-service:
+        condition: service_healthy
+      core-service:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    networks: [cloud-core-net]
+
+  # === TEST RUNNERS ===
+  account-test:
+    profiles: ["test"]
+    build:
+      context: ./account-service
+      dockerfile: Dockerfile.test
+    volumes:
+      - ./account-service:/app
+    environment:
+      <<: *common-env
+      POSTGRES_DB: user_test_db
+    command: sh -c "alembic upgrade head && pytest -v"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [cloud-core-internal]
+
+  core-test:
+    profiles: ["test"]
+    build:
+      context: ./core-service
+      dockerfile: Dockerfile.test
+    volumes:
+      - ./core-service:/app
+    environment:
+      <<: *common-env
+      POSTGRES_DB: core_test_db
+    command: sh -c "alembic upgrade head && pytest -v"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [cloud-core-internal]
+
+  collector-test:
+    profiles: ["test"]
+    build:
+      context: ./collectors/aws
+      dockerfile: Dockerfile.test
+    volumes:
+      - ./collectors/aws:/app
+    environment:
+      INTERNAL_API_KEY: test-internal-api-key-secret
+      CORE_API_URL: http://core-service:8080
+    command: pytest -v
+
+  e2e-test:
+    profiles: ["test"]
+    build:
+      context: ./tests
+      dockerfile: Dockerfile
+    volumes:
+      - ./tests:/app
+    environment:
+      <<: *common-env
+      GATEWAY_URL: http://nginx
+      CORE_INTERNAL_URL: http://core-service:8080
+      ACCOUNT_INTERNAL_URL: http://account-service:8000
+    command: pytest -v
+    depends_on:
+      nginx:
+        condition: service_healthy
+      account-service:
+        condition: service_healthy
+      core-service:
+        condition: service_healthy
+    networks: [cloud-core-net, cloud-core-internal]
+
+networks:
+  cloud-core-internal:
+  cloud-core-net:
+    driver: bridge

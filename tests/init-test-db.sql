@@ -1,0 +1,4 @@
+CREATE DATABASE user_db;
+CREATE DATABASE core_db;
+CREATE DATABASE user_test_db;
+CREATE DATABASE core_test_db;
