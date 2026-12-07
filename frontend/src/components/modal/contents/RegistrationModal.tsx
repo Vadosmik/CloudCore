@@ -1,10 +1,12 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import axios from "axios";
 
 import { register } from "../../../service/authService";
-import type { UserCreate } from "../../../types/user";
+import { assignRole, getRoles } from "../../../service/adminService";
+import type { RoleRead, UserCreate } from "../../../types/user";
 import type { ModalContentProps } from "../types";
 import { Input } from "../../ui/input/Input";
+import { Checkbox } from "../../ui/input/Checkbox";
 import Button from "../../ui/button/Button";
 import { useInvalidate } from "../../../context/RefreshContext";
 
@@ -17,8 +19,22 @@ export default function RegistrationModal({ close }: ModalContentProps) {
     email: "",
     password: "",
   });
+  const [roles, setRoles] = useState<RoleRead[]>([]);
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    getRoles()
+      .then(setRoles)
+      .catch(() => {});
+  }, []);
+
+  const toggleRole = (roleId: number) => {
+    setSelectedRoleIds((prev) =>
+      prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId],
+    );
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -31,7 +47,19 @@ export default function RegistrationModal({ close }: ModalContentProps) {
     setSaving(true);
 
     try {
-      await register({ ...form });
+      const createdUser = await register({ ...form });
+      if (selectedRoleIds.length > 0) {
+        try {
+          await Promise.all(
+            selectedRoleIds.map((role_id) => assignRole({ user_id: createdUser.id, role_id })),
+          );
+        } catch (roleErr) {
+          console.error("Error assigning roles to new user:", roleErr);
+          invalidate("users");
+          setError("User created, but some roles could not be assigned.");
+          return;
+        }
+      }
       invalidate("users");
       close();
     } catch (err) {
@@ -112,6 +140,23 @@ export default function RegistrationModal({ close }: ModalContentProps) {
         autoComplete="new-password"
         required
       />
+
+      {roles.length > 0 && (
+        <>
+          <span className="modal__label">Roles</span>
+          <div className="modal__chips">
+            {roles.map((role) => (
+              <Checkbox
+                key={role.id}
+                variant="chip"
+                label={role.title}
+                checked={selectedRoleIds.includes(role.id)}
+                onChange={() => toggleRole(role.id)}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {error && <p className="modal__error">{error}</p>}
 

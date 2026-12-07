@@ -6,7 +6,7 @@ import type { UserAdminRead } from "../types/user";
 import { formatDate, formatRelative } from "../utils/date";
 import { useHashModal } from "../components/modal/useHashModal";
 
-import { FiPlus, FiTrash } from "react-icons/fi";
+import { FiPlus, FiShield, FiTrash } from "react-icons/fi";
 import IconButton from "../components/ui/button/IconButton";
 import { useInvalidate, useVersion } from "../context/RefreshContext";
 import Button from "../components/ui/button/Button";
@@ -104,12 +104,19 @@ export default function UsersPage() {
                 </div>
               </div>
 
-              <IconButton
-                variant="danger"
-                title="Delete user"
-                icon={<FiTrash />}
-                onClick={() => handleDelete(user)}
-              />
+              <div className="users-page__actions">
+                <IconButton
+                  title="Manage roles"
+                  icon={<FiShield />}
+                  onClick={() => open("user-roles", { user_id: String(user.id) })}
+                />
+                <IconButton
+                  variant="danger"
+                  title="Delete user"
+                  icon={<FiTrash />}
+                  onClick={() => handleDelete(user)}
+                />
+              </div>
             </div>
           ))}
         </div>

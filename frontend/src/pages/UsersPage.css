@@ -61,6 +61,13 @@
   color: var(--color-text-subtle);
 }
 
+.users-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 /* === Badges === */
 .users-page__role,
 .users-page__status {

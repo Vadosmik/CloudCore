@@ -3,6 +3,11 @@ export interface RoleRead {
   title: string;
 }
 
+export interface RoleAssign {
+  user_id: number;
+  role_id: number;
+}
+
 export interface UserPublicRead {
   id: number;
   username: string;

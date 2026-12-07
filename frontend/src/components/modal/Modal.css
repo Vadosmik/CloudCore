@@ -84,7 +84,18 @@ html:has(.modal[open]) {
   color: var(--color-error);
 }
 
-/* lista checkboxów-chipów (np. metryki w ChartFormModal) */
+.modal__hint {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.modal__label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-muted);
+}
+
+/* lista checkboxów-chipów (np. metryki w ChartFormModal, role w UserRolesModal) */
 .modal__chips {
   display: flex;
   flex-wrap: wrap;
