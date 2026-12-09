@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import "./ConnectionsPage.css";
 
 import { getConnections, deleteConnections } from "../service/connectionService";
+import { getResources } from "../service/resourceService";
 import { useHashModal } from "../components/modal/useHashModal";
 import type { Connection } from "../types/connections";
+import { formatDate } from "../utils/date";
 
 import { FiPlus, FiTrash } from "react-icons/fi";
 import IconButton from "../components/ui/button/IconButton";
@@ -16,14 +18,23 @@ export default function ConnectionsPage() {
   const invalidate = useInvalidate();
 
   const [connections, setConnections] = useState<Connection[]>([]);
+  const [resourceCounts, setResourceCounts] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
   const loadConnections = useCallback(async () => {
     setLoadError(false);
     try {
-      const data = await getConnections();
+      const [data, resources] = await Promise.all([
+        getConnections(),
+        getResources().catch(() => []),
+      ]);
+      const counts: Record<number, number> = {};
+      for (const r of resources) {
+        counts[r.connection_id] = (counts[r.connection_id] ?? 0) + 1;
+      }
       setConnections(data);
+      setResourceCounts(counts);
     } catch (err) {
       console.error("Error loading connections:", err);
       setLoadError(true);
@@ -78,24 +89,35 @@ export default function ConnectionsPage() {
         </div>
       ) : (
         <div className="connection-page__list">
-          {connections.map((connection) => (
-            <div key={connection.id} className="connection-page__item">
-              <div className="connection-page__meta">
-                <span
-                  className={`connection-page__provider connection-page__provider--${connection.provider.toLowerCase()}`}
-                >
-                  {connection.provider}
-                </span>
-                <span>{connection.name}</span>
+          {connections.map((connection) => {
+            const count = resourceCounts[connection.id] ?? 0;
+            return (
+              <div key={connection.id} className="connection-page__item">
+                <div className="connection-page__info">
+                  <div className="connection-page__meta">
+                    <span
+                      className={`connection-page__provider connection-page__provider--${connection.provider.toLowerCase()}`}
+                    >
+                      {connection.provider}
+                    </span>
+                    <span className="connection-page__name">{connection.name}</span>
+                  </div>
+                  <div className="connection-page__details">
+                    <span>
+                      {count} {count === 1 ? "resource" : "resources"}
+                    </span>
+                    <span>Created: {formatDate(connection.created_at)}</span>
+                  </div>
+                </div>
+                <IconButton
+                  variant="danger"
+                  title="Delete connection"
+                  icon={<FiTrash />}
+                  onClick={() => handleDelete(connection)}
+                />
               </div>
-              <IconButton
-                variant="danger"
-                title="Delete connection"
-                icon={<FiTrash />}
-                onClick={() => handleDelete(connection)}
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

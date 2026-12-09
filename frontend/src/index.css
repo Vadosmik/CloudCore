@@ -1,3 +1,24 @@
+/* Rejestracja tokenów jako <color> pozwala płynnie animować je raz na :root bez opóźnień dziedziczenia */
+@property --color-bg { syntax: "<color>"; inherits: true; initial-value: #f2f1ed; }
+@property --color-surface { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-text { syntax: "<color>"; inherits: true; initial-value: #1e1d1d; }
+@property --color-text-hover { syntax: "<color>"; inherits: true; initial-value: #111111; }
+@property --color-text-muted { syntax: "<color>"; inherits: true; initial-value: #5e7bbf; }
+@property --color-primary { syntax: "<color>"; inherits: true; initial-value: #18316a; }
+@property --color-primary-hover { syntax: "<color>"; inherits: true; initial-value: #a3c5eb; }
+@property --color-on-primary { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #18316a; }
+@property --color-border { syntax: "<color>"; inherits: true; initial-value: #5e7bbf; }
+@property --color-ok { syntax: "<color>"; inherits: true; initial-value: #1ea832; }
+@property --color-warning { syntax: "<color>"; inherits: true; initial-value: #c9a700; }
+@property --color-error { syntax: "<color>"; inherits: true; initial-value: #f44336; }
+@property --color-ghost-hover { syntax: "<color>"; inherits: true; initial-value: rgba(30, 29, 29, 0.06); }
+@property --color-ghost-active { syntax: "<color>"; inherits: true; initial-value: rgba(30, 29, 29, 0.12); }
+@property --color-danger-bg { syntax: "<color>"; inherits: true; initial-value: rgba(244, 67, 54, 0.1); }
+@property --color-divider { syntax: "<color>"; inherits: true; initial-value: rgba(30, 29, 29, 0.12); }
+@property --color-text-subtle { syntax: "<color>"; inherits: true; initial-value: rgba(30, 29, 29, 0.5); }
+@property --color-overlay { syntax: "<color>"; inherits: true; initial-value: rgba(17, 17, 17, 0.4); }
+
 /* === PRIMITIVES === */
 :root {
   --font-heading: system-ui, -apple-system, sans-serif;
@@ -142,9 +163,48 @@ body {
   line-height: 1.5;
   background-color: var(--color-bg);
   color: var(--color-text);
+}
+
+/* Zsynchronizowane płynne przejście motywu: interpolacja raz na :root bez podwójnego opóźnienia dziedziczonego color */
+html.theme-transition {
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    --color-bg 0.25s ease,
+    --color-surface 0.25s ease,
+    --color-text 0.25s ease,
+    --color-text-hover 0.25s ease,
+    --color-text-muted 0.25s ease,
+    --color-primary 0.25s ease,
+    --color-primary-hover 0.25s ease,
+    --color-on-primary 0.25s ease,
+    --color-accent 0.25s ease,
+    --color-border 0.25s ease,
+    --color-ok 0.25s ease,
+    --color-warning 0.25s ease,
+    --color-error 0.25s ease,
+    --color-ghost-hover 0.25s ease,
+    --color-ghost-active 0.25s ease,
+    --color-danger-bg 0.25s ease,
+    --color-divider 0.25s ease,
+    --color-text-subtle 0.25s ease,
+    --color-overlay 0.25s ease;
+}
+
+/* Wyłączamy lokalne przejścia kolorów na dzieciach podczas zmiany motywu, żeby nie dublowały przejścia z :root */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: none !important;
+}
+
+/* Sam kciuk przełącznika Dark theme dalej płynnie się przesuwa */
+html.theme-transition .checkbox--switch .checkbox__control::before {
+  transition: transform 0.2s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition {
+    transition: none;
+  }
 }
 
 h1,

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from core.database import SessionDep
-from core.dependencies import CurrentAdmin
+from core.dependencies import CurrentAdmin, get_primary_admin_id
 from src.schemas.roles import RoleRead, RoleCreate, RoleAssign
 from src.models.users import Role, User
 
@@ -68,6 +68,11 @@ async def remove_role_from_user(assign_data: RoleAssign, session: SessionDep):
   role_to_remove = next((r for r in user.roles if r.id == assign_data.role_id), None)
   
   if role_to_remove:
+    if role_to_remove.title == "admin" and user.id == await get_primary_admin_id(session):
+      raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Cannot remove admin role from the primary admin",
+      )
     user.roles.remove(role_to_remove)
     session.add(user)
     await session.commit()
@@ -83,6 +88,12 @@ async def delete_role_completely(role_id: int, session: SessionDep):
 
   if not role:
     raise HTTPException(status_code=404, detail="Role not found")
+
+  if role.title == "admin":
+    raise HTTPException(
+      status_code=status.HTTP_403_FORBIDDEN,
+      detail="System role 'admin' cannot be deleted",
+    )
 
   await session.delete(role)
   await session.commit()

@@ -11,7 +11,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px;
+  gap: 12px;
+  padding: 10px 6px;
   border-bottom: 1px solid var(--color-divider);
   border-radius: var(--radius-sm);
   transition: background-color 0.2s ease-in-out;
@@ -21,10 +22,30 @@
   background-color: var(--color-ghost-hover);
 }
 
+.connection-page__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .connection-page__meta {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+.connection-page__name {
+  font-weight: var(--fw-bold);
+}
+
+.connection-page__details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
+  font-size: var(--fs-sm);
+  color: var(--color-text-subtle);
 }
 
 /* === Provider badge === */

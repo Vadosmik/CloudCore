@@ -59,7 +59,7 @@ async def test_admin_can_register_user_and_duplicate_returns_409(
   assert reserved.status_code == 422
 
 
-async def test_admin_list_hides_admins_and_protects_admin_deletion(
+async def test_admin_list_shows_all_users_and_protects_primary_admin(
   client: AsyncClient,
   admin_headers: dict[str, str],
   admin_user: User,
@@ -68,20 +68,51 @@ async def test_admin_list_hides_admins_and_protects_admin_deletion(
   users_res = await client.get("/account/admin/users", headers=admin_headers)
   assert users_res.status_code == 200
   usernames = [u["username"] for u in users_res.json()]
+  assert admin_user.username in usernames
   assert regular_user.username in usernames
-  assert admin_user.username not in usernames
 
-  # Admin nie może usunąć innego konta z rolą admin
-  delete_admin = await client.delete(
-    f"/account/admin/user/{admin_user.id}", headers=admin_headers
-  )
-  assert delete_admin.status_code == 403
+  admin_role_id = admin_user.roles[0].id
 
-  # Usunięcie zwykłego użytkownika działa poprawnie
-  delete_regular = await client.delete(
-    f"/account/admin/user/{regular_user.id}", headers=admin_headers
-  )
-  assert delete_regular.status_code == 204
+  # Główny (pierwszy) admin jest chroniony przed usunięciem, blokadą i odebraniem roli admin
+  assert (
+    await client.delete(f"/account/admin/user/{admin_user.id}", headers=admin_headers)
+  ).status_code == 403
+  assert (
+    await client.patch(
+      f"/account/admin/user/{admin_user.id}", headers=admin_headers, json={"is_active": False}
+    )
+  ).status_code == 403
+  assert (
+    await client.request(
+      "DELETE",
+      "/account/roles/assign",
+      headers=admin_headers,
+      json={"user_id": admin_user.id, "role_id": admin_role_id},
+    )
+  ).status_code == 403
+  assert (
+    await client.delete(f"/account/roles/{admin_role_id}", headers=admin_headers)
+  ).status_code == 403
+
+  # Drugiemu adminowi można nadać rolę admin, odebrać ją oraz usunąć jego konto
+  assert (
+    await client.post(
+      "/account/roles/assign",
+      headers=admin_headers,
+      json={"user_id": regular_user.id, "role_id": admin_role_id},
+    )
+  ).status_code == 200
+  assert (
+    await client.request(
+      "DELETE",
+      "/account/roles/assign",
+      headers=admin_headers,
+      json={"user_id": regular_user.id, "role_id": admin_role_id},
+    )
+  ).status_code == 200
+  assert (
+    await client.delete(f"/account/admin/user/{regular_user.id}", headers=admin_headers)
+  ).status_code == 204
 
 
 async def test_create_assign_and_remove_role(

@@ -84,6 +84,93 @@ html:has(.modal[open]) {
   color: var(--color-error);
 }
 
+.modal__success {
+  font-size: var(--fs-sm);
+  color: var(--color-ok);
+}
+
+.modal__divider {
+  border: none;
+  height: 1px;
+  margin: 4px 0;
+  background-color: var(--color-divider);
+}
+
+.modal__section-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal__inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.modal__inline-form .input-field {
+  flex: 1;
+}
+
+.modal__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal__list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.modal__list-item:last-child {
+  border-bottom: none;
+}
+
+.modal__list-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.modal__badge {
+  font-size: 0.7rem;
+  font-weight: var(--fw-bold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--color-ghost-hover);
+  color: var(--color-text-muted);
+}
+
+.modal__profile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-ghost-hover);
+}
+
+.modal__profile-name {
+  font-weight: var(--fw-bold);
+}
+
+.modal__profile-email {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.modal__profile-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 .modal__hint {
   font-size: var(--fs-sm);
   color: var(--color-text-muted);

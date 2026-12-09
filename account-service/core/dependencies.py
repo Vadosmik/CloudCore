@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from core.config import settings
 from core.database import SessionDep
-from src.models.users import User
+from src.models.users import Role, User
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/account/auth/login")
@@ -87,3 +87,13 @@ async def get_current_admin(current_user: CurrentUser) -> User:
 
 
 CurrentAdmin = [Depends(get_current_admin)]
+
+
+async def get_primary_admin_id(session: SessionDep) -> int | None:
+  query = (
+    select(User.id)
+    .where(User.roles.any(Role.title == "admin"))
+    .order_by(User.id.asc())
+    .limit(1)
+  )
+  return (await session.execute(query)).scalar_one_or_none()

@@ -95,6 +95,12 @@ export default function DashboardsPage() {
   if (notFound) return <div>Dashboard not found: {id}</div>;
   if (!dashboard) return <p>Loading...</p>;
 
+  const latestMeasurement = series.reduce<string | null>(
+    (latest, point) =>
+      !latest || Date.parse(point.timestamp) > Date.parse(latest) ? point.timestamp : latest,
+    null,
+  );
+
   const handleEdit = () => {
     setTitleDraft(dashboard.title);
     setIsEditing(true);
@@ -208,7 +214,7 @@ export default function DashboardsPage() {
           </span> */}
           <span>
             <b>Last measurement:</b>{" "}
-            {series.length > 0 ? formatRelative(series[series.length - 1].timestamp) : "No data"}
+            {latestMeasurement ? formatRelative(latestMeasurement) : "No data"}
           </span>
         </div>
       </header>

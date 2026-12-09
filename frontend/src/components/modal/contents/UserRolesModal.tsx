@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import axios from "axios";
 
 import { assignRole, getRoles, getUser, removeRole } from "../../../service/adminService";
 import type { RoleRead, UserAdminRead } from "../../../types/user";
@@ -10,6 +11,7 @@ import { useInvalidate } from "../../../context/RefreshContext";
 export default function UserRolesModal({ close, params }: ModalContentProps) {
   const rawUserId = params.get("user_id");
   const userId = rawUserId ? Number(rawUserId) : NaN;
+  const isPrimaryAdmin = params.get("primary_admin") === "1";
 
   const [user, setUser] = useState<UserAdminRead | null>(null);
   const [roles, setRoles] = useState<RoleRead[]>([]);
@@ -79,7 +81,8 @@ export default function UserRolesModal({ close, params }: ModalContentProps) {
       close();
     } catch (err) {
       console.error("Error updating user roles:", err);
-      setError("Could not update roles. Try again.");
+      const detail = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setError(typeof detail === "string" ? detail : "Could not update roles. Try again.");
     } finally {
       setSaving(false);
     }
@@ -112,16 +115,24 @@ export default function UserRolesModal({ close, params }: ModalContentProps) {
             <p className="modal__hint">No roles available.</p>
           ) : (
             <div className="modal__chips">
-              {roles.map((role) => (
-                <Checkbox
-                  key={role.id}
-                  variant="chip"
-                  label={role.title}
-                  checked={selectedRoleIds.includes(role.id)}
-                  onChange={() => toggleRole(role.id)}
-                />
-              ))}
+              {roles.map((role) => {
+                const locked = isPrimaryAdmin && role.title === "admin";
+                return (
+                  <Checkbox
+                    key={role.id}
+                    variant="chip"
+                    label={role.title}
+                    checked={selectedRoleIds.includes(role.id)}
+                    disabled={locked}
+                    onChange={() => toggleRole(role.id)}
+                  />
+                );
+              })}
             </div>
+          )}
+
+          {isPrimaryAdmin && (
+            <p className="modal__hint">Primary admin role cannot be removed.</p>
           )}
         </>
       )}

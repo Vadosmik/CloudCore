@@ -3,6 +3,10 @@ export interface RoleRead {
   title: string;
 }
 
+export interface RoleCreate {
+  title: string;
+}
+
 export interface RoleAssign {
   user_id: number;
   role_id: number;
@@ -40,6 +44,10 @@ export interface UserCreate {
 
 export interface UserUpdate {
   username?: string;
+}
+
+export interface UserAdminUpdate extends UserUpdate {
+  is_active?: boolean;
 }
 
 export interface PasswordUpdate {
